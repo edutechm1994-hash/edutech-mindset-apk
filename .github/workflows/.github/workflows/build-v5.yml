@@ -12,6 +12,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Extract Android v5.0 Project
         run: unzip -o EduTech_Mindset_Android_v5.0_PlayReady.zip -d android_build
+      - name: Patch Unit Test JSON Dependency
+        working-directory: android_build
+        run: sed -i 's/testImplementation("junit:junit:4.13.2")/testImplementation("junit:junit:4.13.2")\n    testImplementation("org.json:json:20240303")/' app/build.gradle.kts
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
@@ -19,13 +22,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Run Tests & Build APK + AAB
+      - name: Run Tests & Build Installable APK + Play AAB
         working-directory: android_build
-        run: gradle testDebugUnitTest assembleRelease bundleRelease
+        run: gradle testDebugUnitTest assembleDebug bundleRelease
       - name: Upload Release Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: edutech-mindset-v5-play-release
           path: |
-            android_build/app/build/outputs/apk/release/*.apk
+            android_build/app/build/outputs/apk/debug/*.apk
             android_build/app/build/outputs/bundle/release/*.aab
