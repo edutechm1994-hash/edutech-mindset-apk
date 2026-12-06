@@ -1,4 +1,4 @@
-name: Build EduTech Mindset v5.0 (APK & Play AAB)
+name: Build EduTech Mindset v5.1 (APK & Play AAB)
 
 on:
   workflow_dispatch:
@@ -10,8 +10,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract Android v5.0 Project
-        run: unzip -o EduTech_Mindset_Android_v5.0_PlayReady.zip -d android_build
+      - name: Download & Extract Android v5.1 Project
+        run: |
+          curl -fsSL "https://drive.google.com/uc?export=download&id=11jR65XRkZMQPYixMAtJxKGBpMUNYpUmJ" -o android_v51.zip
+          unzip -o android_v51.zip -d android_build
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
@@ -19,13 +21,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Run Tests & Build APK + AAB
+      - name: Run Tests & Build Installable APK + Play AAB
         working-directory: android_build
-        run: gradle testDebugUnitTest assembleRelease bundleRelease
+        run: gradle testDebugUnitTest assembleDebug bundleRelease
       - name: Upload Release Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: edutech-mindset-v5-play-release
+          name: edutech-mindset-v51-release
           path: |
-            android_build/app/build/outputs/apk/release/*.apk
+            android_build/app/build/outputs/apk/debug/*.apk
             android_build/app/build/outputs/bundle/release/*.aab
